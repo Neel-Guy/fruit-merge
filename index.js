@@ -1,7 +1,5 @@
-class Example extends Phaser.Scene
-{
-    preload ()
-    {
+class Example extends Phaser.Scene {
+    preload() {
         // this.load.setBaseURL('https://cdn.phaserfiles.com/v385');
         //  Load sprite sheet generated with TexturePacker
         this.load.atlas('sheet', 'assets/spritesheet.png', 'assets/spritesheet.json');
@@ -10,54 +8,57 @@ class Example extends Phaser.Scene
         this.load.json('shapes', 'assets/shapes.json');
     }
 
-    create ()
-    {
+    create() {
         this.matter.world.setBounds(0, 0, 600, 800);
 
         const shapes = this.cache.json.get('shapes');
 
         this.add.image(0, 0, 'sheet', 'background.png').setOrigin(0, 0);
 
-        const ground = this.matter.add.sprite(0,0, 'sheet', 'ground.png', { shape: shapes.ground });
+        const ground = this.matter.add.sprite(0, 0, 'sheet', 'ground.png', { shape: shapes.ground });
 
-        this.matter.alignBody(ground, 300,800, Phaser.Display.Align.BOTTOM_CENTER);
-
-        this.matter.add.sprite(0, 802, 'sheet', 'watermelon.png', { shape: shapes.watermelon });
-        this.matter.add.sprite(0, 802, 'sheet', 'mango.png', { shape: shapes.mango });
-        this.matter.add.sprite(0, 802, 'sheet', 'orange.png', { shape: shapes.orange });
-        this.matter.add.sprite(0, 802, 'sheet', 'strawberry.png', { shape: shapes.starwberry });
-        // this.matter.add.sprite(250, 250, 'sheet', 'banana', { shape: shapes.banana });
-        // this.matter.add.sprite(360, 50, 'sheet', 'orange', { shape: shapes.orange });
-        // this.matter.add.sprite(400, 250, 'sheet', 'strawberry', { shape: shapes.strawberry });
-
-        const shapeKeys = [ 'watermelon.png', 'mango.png', 'orange.png', 'strawberry.png' ];
+        this.matter.alignBody(ground, 300, 800, Phaser.Display.Align.BOTTOM_CENTER);
 
         const fruits = [{
             sprite: 'watermelon.png',
-            shape:"watermelon",
+            shape: "watermelon",
         },
         {
             sprite: 'mango.png',
-            shape:"mango",
+            shape: "mango",
         },
         {
             sprite: 'orange.png',
-            shape:"orange",
+            shape: "orange",
         },
         {
             sprite: 'strawberry.png',
-            shape:"strawberry",
+            shape: "strawberry",
         },
-    
-    ]
+        ]
 
-        this.input.on('pointerdown', function (pointer)
-        {
+        this.fruitsCategory = this.matter.world.nextCategory();
+
+        this.input.on('pointerdown', function (pointer) {
             const fruit = Phaser.Utils.Array.GetRandom(fruits);
+            this.matter.add.image(pointer.x, pointer.y, 'sheet', fruit.sprite, { shape: shapes[fruit.shape] }).setCollisionCategory(this.fruitsCategory);
+            
+        }, this)
 
-            this.matter.add.image(pointer.x, pointer.y, 'sheet', fruit.sprite, { shape: shapes[fruit.shape] });
+        this.matter.world.on('collisionstart', (event, bodyA, bodyB ) => {
+            console.log("BodyA",bodyA)
+            // Defensive: check both gameObjects and both are still active in world
+            if (
+                bodyA.gameObject &&
+                bodyB.gameObject &&
+                bodyA.gameObject.body.collisionFilter.category === this.fruitsCategory &&
+                bodyB.gameObject.body.collisionFilter.category === this.fruitsCategory
+            ) {
+                console.log("Hello");
+            }
 
-        }, this);
+        });
+
     }
 }
 
