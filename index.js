@@ -11,15 +11,15 @@ class Example extends Phaser.Scene {
     create() {
         this.matter.world.setBounds(0, 0, 600, 800);
 
-        const shapes = this.cache.json.get('shapes');
+        this.shapes = this.cache.json.get('shapes');
 
         this.add.image(0, 0, 'sheet', 'background.png').setOrigin(0, 0);
 
-        const ground = this.matter.add.sprite(0, 0, 'sheet', 'ground.png', { shape: shapes.ground });
+        const ground = this.matter.add.sprite(0, 0, 'sheet', 'ground.png', { shape: this.shapes.ground });
 
         this.matter.alignBody(ground, 300, 800, Phaser.Display.Align.BOTTOM_CENTER);
 
-        const fruits = [{
+        this.fruits = [{
             sprite: 'watermelon.png',
             shape: "watermelon",
         },
@@ -40,25 +40,36 @@ class Example extends Phaser.Scene {
         this.fruitsCategory = this.matter.world.nextCategory();
 
         this.input.on('pointerdown', function (pointer) {
-            const fruit = Phaser.Utils.Array.GetRandom(fruits);
-            this.matter.add.image(pointer.x, pointer.y, 'sheet', fruit.sprite, { shape: shapes[fruit.shape] }).setCollisionCategory(this.fruitsCategory);
-            
+            this.addRandomFruit(pointer.x, pointer.y);
         }, this)
 
-        this.matter.world.on('collisionstart', (event, bodyA, bodyB ) => {
-            console.log("BodyA",bodyA)
-            // Defensive: check both gameObjects and both are still active in world
+        this.matter.world.on('collisionstart', (event) => {
+            let contactsData, bodyA, bodyB;
+            event.pairs.forEach((pair) => {
+                contactsData = pair.contacts;
+                bodyA = pair.bodyA;
+                bodyB = pair.bodyB;
+            })
+
             if (
                 bodyA.gameObject &&
                 bodyB.gameObject &&
                 bodyA.gameObject.body.collisionFilter.category === this.fruitsCategory &&
-                bodyB.gameObject.body.collisionFilter.category === this.fruitsCategory
+                bodyB.gameObject.body.collisionFilter.category === this.fruitsCategory &&
+                bodyA.gameObject.body.label === bodyB.gameObject.body.label
             ) {
-                console.log("Hello");
+                bodyA.gameObject.destroy();
+                bodyB.gameObject.destroy();
+                let pos = { x: contactsData[0].vertex.x, y: contactsData[0].vertex.y };
+                this.addRandomFruit(pos.x, pos.y)
             }
 
         });
 
+    }
+    addRandomFruit(x, y) {
+        const fruit = Phaser.Utils.Array.GetRandom(this.fruits);
+        this.matter.add.image(x, y, 'sheet', fruit.sprite, { shape: this.shapes[fruit.shape] }).setCollisionCategory(this.fruitsCategory);
     }
 }
 
