@@ -3,8 +3,9 @@ class GameLoop extends Phaser.Scene {
         super("gameLoop");
     }
     create() {
-        this.fruitsSequence = [];
         this.matter.world.setBounds(0, 0, 600, 800);
+
+        this.fruitsSequence = [];
 
         this.shapes = this.cache.json.get('shapes');
 
@@ -18,18 +19,22 @@ class GameLoop extends Phaser.Scene {
             {
                 sprite: 'strawberry.png',
                 shape: "strawberry",
+                points: 2,
             },
             {
                 sprite: 'orange.png',
                 shape: "orange",
+                points: 4,
             },
             {
                 sprite: 'mango.png',
                 shape: "mango",
+                points: 6,
             },
             {
                 sprite: 'watermelon.png',
                 shape: "watermelon",
+                points: 8,
             }
         ]
 
@@ -37,7 +42,8 @@ class GameLoop extends Phaser.Scene {
 
         this.randomFruitSequence();
 
-        this.add.rectangle(config.width - 50, 50,100,100,"#5f5f5fc4").setOrigin(0.5, 0.5);
+        // box to display the next fruit
+        this.add.rectangle(config.width - 50, 50, 100, 100, "#5f5f5fc4").setOrigin(0.5, 0.5);
         this.nextFruit = this.add.image(config.width - 50, 50, 'sheet', this.fruitsSequence[0].sprite).setOrigin(0.5, 0.5);
 
         this.input.on('pointerdown', function (pointer) {
@@ -65,13 +71,12 @@ class GameLoop extends Phaser.Scene {
                 let pos = { x: contactsData[0].vertex.x, y: contactsData[0].vertex.y };
                 this.addNextFruit(pos.x, pos.y, `${label}.png`)
             }
-
         });
 
     }
 
+
     addNextFruit(x, y, fruitName) {
-        console.log("fruitName", fruitName)
         let index = -1;
         for (let i = 0; i < this.fruits.length; i++) {
             if (this.fruits[i].sprite === fruitName) {
@@ -93,12 +98,19 @@ class GameLoop extends Phaser.Scene {
     }
 
     addFruit(x, y) {
-        console.log("this.fruitsSequence", this.fruitsSequence)
         let fruit = this.fruitsSequence.shift();
         this.randomFruitSequence();
         this.nextFruit.setTexture("sheet", this.fruitsSequence[0].sprite);
         this.matter.add.image(x, y, 'sheet', fruit.sprite, { shape: this.shapes[fruit.shape] }).setCollisionCategory(this.fruitsCategory);
+        this.debounceMouseInput();
+    }
 
+    debounceMouseInput() {
+        // added a debounce to prevent repeated clicking and wait 250ms before user can click again
+        document.body.style.pointerEvents = "none";
+        setTimeout(() => {
+            document.body.style.pointerEvents = "auto";
+        }, 250)
     }
 
 }
