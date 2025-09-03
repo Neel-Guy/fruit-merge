@@ -6,6 +6,7 @@ class GameLoop extends Phaser.Scene {
         this.matter.world.setBounds(0, 0, 600, 800);
 
         this.fruitsSequence = [];
+        this.score = 0;
 
         this.shapes = this.cache.json.get('shapes');
 
@@ -41,6 +42,9 @@ class GameLoop extends Phaser.Scene {
         this.fruitsCategory = this.matter.world.nextCategory();
 
         this.randomFruitSequence();
+
+        this.add.rectangle(0, 0, config.width * 2, 200, "#000").setAlpha(0.8);
+        this.scoreBoard = this.add.text(15, 30, "Score: " + this.score, { fontSize: '32px', fill: '#fff' });
 
         // box to display the next fruit
         this.add.rectangle(config.width - 50, 50, 100, 100, "#5f5f5fc4").setOrigin(0.5, 0.5);
@@ -84,6 +88,10 @@ class GameLoop extends Phaser.Scene {
                 break;
             }
         }
+
+        this.score += this.fruits[index].points;
+        this.scoreBoard.setText("Score: " + this.score);
+        
         if (index > -1 && index !== this.fruits.length - 1) {
             this.matter.add.image(x, y, 'sheet', this.fruits[index + 1].sprite, { shape: this.shapes[this.fruits[index + 1].shape] }).setCollisionCategory(this.fruitsCategory);
         }
